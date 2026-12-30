@@ -1,0 +1,33 @@
+# Apply after kube-prometheus-stack is installed. Configure selectors as documented.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: banksecure
+  namespace: banksecure
+spec:
+  selector:
+    matchLabels: {app: banksecure-api}
+  podMetricsEndpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: banksecure
+  namespace: banksecure
+spec:
+  groups:
+  - name: banksecure
+    rules:
+    - alert: FraudStoreErrors
+      expr: sum(increase(fraud_storage_errors_total[5m])) > 0
+      for: 1m
+      labels: {severity: critical}
+      annotations: {summary: 'Decision persistence failures; inspect service and DynamoDB'}
+    - alert: FraudInferenceSlow
+      expr: histogram_quantile(0.95,sum by(le)(rate(fraud_inference_seconds_bucket[5m]))) > 0.1
+      for: 10m
+      labels: {severity: warning}
+      annotations: {summary: 'Model inference p95 exceeds 100ms; not end-to-end latency'}

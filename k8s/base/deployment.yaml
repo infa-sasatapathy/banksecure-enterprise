@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: banksecure-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banksecure-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: banksecure-api}
+  template:
+    metadata:
+      labels: {app: banksecure-api}
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8000'
+    spec:
+      serviceAccountName: banksecure-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      nodeSelector:
+        workload: cpu
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels: {app: banksecure-api}
+      containers:
+      - name: api
+        image: banksecure-backend
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - {name: MODEL_DEVICE, value: cpu}
+        - {name: APP_ENV, value: production}
+        - {name: AUTH_MODE, value: cognito}
+        - {name: COGNITO_ISSUER, value: REPLACE_ISSUER}
+        - {name: COGNITO_CLIENT_ID, value: REPLACE_CLIENT_ID}
+        - {name: DYNAMODB_TABLE, value: banksecure-ledger-v2}
+        - {name: AWS_DEFAULT_REGION, value: us-east-1}
+        - {name: PYTHONDONTWRITEBYTECODE, value: '1'}
+        resources:
+          requests: {cpu: 250m, memory: 512Mi}
+          limits: {cpu: '2', memory: 2Gi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        readinessProbe:
+          httpGet: {path: /ready, port: 8000}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 20
+          periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banksecure-api
+spec:
+  selector: {app: banksecure-api}
+  ports:
+  - {port: 80, targetPort: 8000}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: banksecure-internal
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: REPLACE_ACM_ARN
+    alb.ingress.kubernetes.io/security-groups: REPLACE_ALB_SG
+    alb.ingress.kubernetes.io/manage-backend-security-group-rules: 'true'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  ingressClassName: alb
+  rules:
+  - http:
+      paths:
+      - path: /v1
+        pathType: Prefix
+        backend:
+          service:
+            name: banksecure-api
+            port: {number: 80}

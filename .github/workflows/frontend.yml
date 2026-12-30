@@ -1,0 +1,22 @@
+name: Frontend verification
+on:
+  pull_request:
+    paths: ['frontend/**','amplify.yml','customHttp.yml']
+  push:
+    branches: [main]
+    paths: ['frontend/**','amplify.yml','customHttp.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with: {node-version: '22'}
+    - run: if test -f package-lock.json; then npm ci; else npm install; fi
+    - run: npm run build
+    - run: npm audit --audit-level=high

@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: banksecure-gpu-benchmark
+  namespace: banksecure
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector: {workload: gpu}
+      tolerations:
+      - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: benchmark
+        image: REPLACE_GPU_IMAGE
+        command: [python, benchmark.py, --device, cuda]
+        resources:
+          requests: {cpu: '1', memory: 2Gi, nvidia.com/gpu: '1'}
+          limits: {cpu: '2', memory: 4Gi, nvidia.com/gpu: '1'}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}

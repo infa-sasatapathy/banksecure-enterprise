@@ -1,0 +1,64 @@
+# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 2692.0
+python_gc_objects_collected_total{generation="1"} 157.0
+python_gc_objects_collected_total{generation="2"} 0.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+# HELP python_gc_collections_total Number of times this generation was collected
+# TYPE python_gc_collections_total counter
+python_gc_collections_total{generation="0"} 350.0
+python_gc_collections_total{generation="1"} 31.0
+python_gc_collections_total{generation="2"} 2.0
+# HELP python_info Python platform information
+# TYPE python_info gauge
+python_info{implementation="CPython",major="3",minor="12",patchlevel="10",version="3.12.10"} 1.0
+# HELP fraud_transactions_total New decisions
+# TYPE fraud_transactions_total counter
+fraud_transactions_total{risk="low"} 3.0
+fraud_transactions_total{risk="high"} 3.0
+# HELP fraud_transactions_created New decisions
+# TYPE fraud_transactions_created gauge
+fraud_transactions_created{risk="low"} 1.7986217949848728e+09
+fraud_transactions_created{risk="high"} 1.7986219600511365e+09
+# HELP fraud_inference_seconds Model execution
+# TYPE fraud_inference_seconds histogram
+fraud_inference_seconds_bucket{device="cpu",le="0.005"} 5.0
+fraud_inference_seconds_bucket{device="cpu",le="0.01"} 5.0
+fraud_inference_seconds_bucket{device="cpu",le="0.025"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="0.05"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="0.075"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="0.1"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="0.25"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="0.5"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="0.75"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="1.0"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="2.5"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="5.0"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="7.5"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="10.0"} 6.0
+fraud_inference_seconds_bucket{device="cpu",le="+Inf"} 6.0
+fraud_inference_seconds_count{device="cpu"} 6.0
+fraud_inference_seconds_sum{device="cpu"} 0.018065499999920576
+# HELP fraud_inference_seconds_created Model execution
+# TYPE fraud_inference_seconds_created gauge
+fraud_inference_seconds_created{device="cpu"} 1.7986217949700751e+09
+# HELP fraud_storage_errors_total Storage failures
+# TYPE fraud_storage_errors_total counter
+fraud_storage_errors_total 0.0
+# HELP fraud_storage_errors_created Storage failures
+# TYPE fraud_storage_errors_created gauge
+fraud_storage_errors_created 1.7986213726654992e+09
+# HELP fraud_case_actions_total Case actions
+# TYPE fraud_case_actions_total counter
+fraud_case_actions_total{action="claim"} 1.0
+fraud_case_actions_total{action="recommend_fraud"} 1.0
+fraud_case_actions_total{action="confirm"} 1.0
+# HELP fraud_case_actions_created Case actions
+# TYPE fraud_case_actions_created gauge
+fraud_case_actions_created{action="claim"} 1.798625006637847e+09
+fraud_case_actions_created{action="recommend_fraud"} 1.7986250310663245e+09
+fraud_case_actions_created{action="confirm"} 1.798625072910862e+09

@@ -1,0 +1,1 @@
+{"schema_version": 1, "model": "synthetic-cnp-mlp-v2", "model_sha256": "8ff1716a8d4c1ed938a9ad1dc4820d4a5be5bdd315ceb047fe3eeaec1c2f8604", "policy": "cnp-review-v2", "input_sha256": "431621d1fcc88bd7e18a92f336026eec63fb7c7152e66045d4a0c3a0494fec5a", "device": "cpu", "count": 100}

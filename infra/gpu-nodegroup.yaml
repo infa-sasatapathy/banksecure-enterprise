@@ -1,0 +1,16 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: banksecure-enterprise
+  region: us-east-1
+managedNodeGroups:
+- name: gpu
+  instanceType: g5.xlarge
+  desiredCapacity: 1
+  minSize: 0
+  maxSize: 1
+  privateNetworking: true
+  amiFamily: AmazonLinux2023
+  labels: {workload: gpu}
+  taints:
+  - {key: nvidia.com/gpu, value: 'true', effect: NoSchedule}

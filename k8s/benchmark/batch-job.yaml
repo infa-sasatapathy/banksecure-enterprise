@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: banksecure-batch
+  namespace: banksecure
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: banksecure-gpu-rescore-v1
+  namespace: banksecure
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      serviceAccountName: banksecure-batch
+      restartPolicy: Never
+      nodeSelector: {workload: gpu}
+      tolerations:
+      - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: rescore
+        image: REPLACE_GPU_IMAGE
+        command: [python, batch_score.py, --device, cuda, --batch-size, '512', --bucket, REPLACE_BATCH_BUCKET, --input-key, input/synthetic-batch.jsonl, --output-key, output/rescore-v1.json]
+        env:
+        - {name: AWS_DEFAULT_REGION, value: us-east-1}
+        resources:
+          requests: {cpu: '1', memory: 2Gi, nvidia.com/gpu: '1'}
+          limits: {cpu: '2', memory: 4Gi, nvidia.com/gpu: '1'}
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
